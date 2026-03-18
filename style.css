@@ -1,0 +1,184 @@
+:root { 
+    --ui-green: #1a4a2e; 
+    --border: #ccc; 
+    --danger: #c62828; 
+}
+
+body { 
+    font-family: sans-serif; 
+    background: #333; 
+    display: flex; 
+    justify-content: center; 
+    padding: 20px; 
+    margin: 0; 
+}
+
+.phone {
+    width: 360px; 
+    height: 740px; 
+    background: white; 
+    border: 12px solid #111;
+    border-radius: 35px; 
+    overflow: hidden; 
+    position: relative; 
+    display: flex; 
+    flex-direction: column;
+}
+
+.screen { 
+    display: none; 
+    height: 100%; 
+    overflow-y: auto; 
+    flex-direction: column; 
+}
+
+.active { 
+    display: flex; 
+}
+
+header { 
+    padding: 20px; 
+    text-align: center; 
+    border-bottom: 1px solid var(--border); 
+    position: relative; 
+}
+
+.back-btn { 
+    position: absolute; 
+    left: 15px; 
+    top: 22px; 
+    cursor: pointer; 
+    font-size: 20px; 
+    font-weight: bold; 
+}
+
+.search-area { 
+    padding: 15px; 
+}
+
+.search-area input { 
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid var(--border); 
+    border-radius: 4px; 
+    box-sizing: border-box; 
+}
+
+.list-item {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    padding: 15px 20px; 
+    border-bottom: 1px solid #eee;
+}
+
+.list-item b { 
+    flex-grow: 1; 
+    cursor: pointer; 
+}
+
+.edit-btn { 
+    color: #007bff; 
+    border: 1px solid #007bff; 
+    padding: 2px 8px; 
+    border-radius: 4px; 
+    font-size: 12px; 
+    cursor: pointer; 
+    margin-right: 10px; 
+}
+
+.details-box { 
+    padding: 20px; 
+}
+
+.schedule-line { 
+    display: flex; 
+    justify-content: space-between; 
+    margin-bottom: 8px; 
+    border-bottom: 1px solid #eee; 
+    padding-bottom: 4px; 
+    font-size: 14px; 
+}
+
+.fab {
+    position: absolute; 
+    bottom: 30px; 
+    right: 20px; 
+    width: 55px; 
+    height: 55px;
+    background: var(--ui-green); 
+    color: white; 
+    border-radius: 50%; 
+    border: none;
+    font-size: 30px; 
+    cursor: pointer; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.modal {
+    display: none; 
+    position: absolute; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%;
+    background: rgba(0,0,0,0.7); 
+    z-index: 1000; 
+    justify-content: center; 
+    align-items: center;
+}
+
+.modal-content { 
+    background: white; 
+    width: 85%; 
+    padding: 20px; 
+    border-radius: 15px; 
+    max-height: 80%; 
+    overflow-y: auto; 
+}
+
+.modal-content input, 
+.modal-content textarea, 
+.modal-content select { 
+    width: 100%; 
+    margin: 8px 0; 
+    padding: 10px; 
+    box-sizing: border-box; 
+    border: 1px solid #ddd; 
+}
+
+.btn-group { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 8px; 
+    margin-top: 10px; 
+}
+
+.save-btn { 
+    background: var(--ui-green); 
+    color: white; 
+    border: none; 
+    padding: 12px; 
+    border-radius: 5px; 
+    cursor: pointer; 
+    font-weight: bold; 
+}
+
+.del-btn { 
+    background: var(--danger); 
+    color: white; 
+    border: none; 
+    padding: 12px; 
+    border-radius: 5px; 
+    cursor: pointer; 
+    font-weight: bold; 
+}
+
+.cancel-btn { 
+    background: #888; 
+    color: white; 
+    border: none; 
+    padding: 12px; 
+    border-radius: 5px; 
+    cursor: pointer; 
+}

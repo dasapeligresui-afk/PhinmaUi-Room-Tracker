@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHINMA UI - Room Finder Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+    
+    <div id="scr-home" class="screen active">
+        <header>
+            <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+                <div style="width:30px; height:30px; background:var(--ui-green); border-radius:50%;"></div>
+                <div><b>PHINMA</b><br><small>University of Iloilo</small></div>
+            </div>
+        </header>
+        <div class="search-area"><input type="text" placeholder="Search for a Room or Building..."></div>
+        <div style="padding: 10px 20px;"><b>Quick Links</b></div>
+        <div class="list-item" onclick="navTo('scr-buildings')"><b>Classrooms/Buildings</b> <span>&gt;</span></div>
+    </div>
+
+    <div id="scr-buildings" class="screen">
+        <header><div class="back-btn" onclick="navTo('scr-home')"> < </div> <h3>Building List</h3></header>
+        <div class="search-area"><input type="text" placeholder="Search Buildings..."></div>
+        <div id="building-container"></div>
+    </div>
+
+    <div id="scr-rooms" class="screen">
+        <header><div class="back-btn" onclick="navTo('scr-buildings')"> < </div> <h3 id="current-b-name">Rooms</h3></header>
+        <div class="search-area"><input type="text" placeholder="Search Rooms..."></div>
+        <div id="room-container"></div>
+    </div>
+
+    <div id="scr-details" class="screen">
+        <header><div class="back-btn" onclick="navTo('scr-rooms')"> < </div> <h3 id="det-title">Details</h3></header>
+        <div class="details-box">
+            <h4>Room Details:</h4>
+            <div id="det-info"></div>
+            <hr>
+            <h4>Class Schedule:</h4>
+            <div id="det-sched"></div>
+        </div>
+    </div>
+
+    <button class="fab" onclick="openModal('add')">+</button>
+
+    <div id="admin-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title">Add New Item</h3>
+            <select id="add-type" onchange="updateModalFields()" style="width:100%; padding:10px; margin-bottom:10px;">
+                <option value="building">Building</option>
+                <option value="room">Room</option>
+            </select>
+            
+            <div id="building-fields">
+                <input type="text" id="b-name" placeholder="Building Name (e.g. PHINMA Hall)">
+                <input type="text" id="b-code" placeholder="Code (e.g. PH)">
+            </div>
+
+            <div id="room-fields" style="display:none;">
+                <select id="target-building" style="width:100%; padding:10px; margin-bottom:10px;"></select>
+                <input type="text" id="r-name" placeholder="Room Name (e.g. Computer Lab 1)">
+                <input type="text" id="r-floor" placeholder="Floor (e.g. 2nd Floor)">
+                <input type="number" id="r-cap" placeholder="Capacity">
+                <input type="text" id="r-eq" placeholder="Equipment (e.g. Projector, PC)">
+                <textarea id="r-sched" placeholder="Schedule (e.g. Mon: 7am-10am)" rows="4"></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="save-btn" onclick="saveItem()">Save Changes</button>
+                <button id="del-btn" class="del-btn" style="display:none;" onclick="deleteItem()">Delete Item</button>
+                <button class="cancel-btn" onclick="toggleModal(false)">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let data = JSON.parse(localStorage.getItem('ui_data_v2')) || [
+        { name: "Academic Building", code: "AB", rooms: [] },
+        { name: "Computer Lab", code: "CL", rooms: [
+            { name: "Computer Lab 4", floor: "EL Building, 2nd Floor", cap: 50, eq: "Projector, White Board, Podium, Computers", sched: "Mon: 7am-10am | 1pm-2:30pm\nTues: 9am-10am | 2pm-3:30pm" }
+        ]}
+    ];
+
+    let activeBuildingIdx = null;
+    let editContext = { mode: 'add', type: null, bIdx: null, rIdx: null };
+
+    function navTo(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'scr-buildings') renderBuildings();
+    }
+
+    function renderBuildings() {
+        const cont = document.getElementById('building-container');
+        cont.innerHTML = '';
+        data.forEach((b, i) => {
+            const el = document.createElement('div');
+            el.className = 'list-item';
+            el.innerHTML = `
+                <b onclick="openBuilding(${i})">${b.name} (${b.code})</b>
+                <div class="edit-btn" onclick="openModal('edit', 'building', ${i})">Edit</div>
+                <span>&gt;</span>
+            `;
+            cont.appendChild(el);
+        });
+        const select = document.getElementById('target-building');
+        select.innerHTML = data.map((b, i) => `<option value="${i}">${b.name}</option>`).join('');
+    }
+
+    function openBuilding(idx) {
+        activeBuildingIdx = idx;
+        const b = data[idx];
+        document.getElementById('current-b-name').innerText = b.name;
+        const cont = document.getElementById('room-container');
+        cont.innerHTML = b.rooms.length ? '' : '<p style="padding:20px; color:#888;">No rooms added yet.</p>';
+        b.rooms.forEach((r, ri) => {
+            const el = document.createElement('div');
+            el.className = 'list-item';
+            el.innerHTML = `
+                <b onclick="openRoom(${ri})">${r.name}</b>
+                <div class="edit-btn" onclick="openModal('edit', 'room', ${idx}, ${ri})">Edit</div>
+                <span>&gt;</span>
+            `;
+            cont.appendChild(el);
+        });
+        navTo('scr-rooms');
+    }
+
+    function openRoom(ri) {
+        const r = data[activeBuildingIdx].rooms[ri];
+        document.getElementById('det-title').innerText = r.name;
+        document.getElementById('det-info').innerHTML = `
+            <p><b>Location:</b> ${r.floor}</p>
+            <p><b>Capacity:</b> ${r.cap} Students</p>
+            <p><b>Available Equipment:</b> ${r.eq}</p>
+        `;
+        document.getElementById('det-sched').innerHTML = r.sched.split('\n').map(line => `
+            <div class="schedule-line"><span>${line}</span></div>
+        `).join('');
+        navTo('scr-details');
+    }
+
+    function openModal(mode, type = 'building', bIdx = null, rIdx = null) {
+        editContext = { mode, type, bIdx, rIdx };
+        document.getElementById('modal-title').innerText = mode === 'add' ? 'Add New Item' : 'Edit Item';
+        document.getElementById('del-btn').style.display = mode === 'edit' ? 'block' : 'none';
+        document.getElementById('add-type').value = type;
+        
+        if(mode === 'edit') {
+            if(type === 'building') {
+                document.getElementById('b-name').value = data[bIdx].name;
+                document.getElementById('b-code').value = data[bIdx].code;
+            } else {
+                const r = data[bIdx].rooms[rIdx];
+                document.getElementById('target-building').value = bIdx;
+                document.getElementById('r-name').value = r.name;
+                document.getElementById('r-floor').value = r.floor;
+                document.getElementById('r-cap').value = r.cap;
+                document.getElementById('r-eq').value = r.eq;
+                document.getElementById('r-sched').value = r.sched;
+            }
+        } else {
+            document.getElementById('b-name').value = '';
+            document.getElementById('b-code').value = '';
+            document.getElementById('r-name').value = '';
+            document.getElementById('r-floor').value = '';
+            document.getElementById('r-cap').value = '';
+            document.getElementById('r-eq').value = '';
+            document.getElementById('r-sched').value = '';
+        }
+        updateModalFields();
+        toggleModal(true);
+    }
+
+    function toggleModal(show) { document.getElementById('admin-modal').style.display = show ? 'flex' : 'none'; }
+
+    function updateModalFields() {
+        const type = document.getElementById('add-type').value;
+        document.getElementById('building-fields').style.display = type === 'building' ? 'block' : 'none';
+        document.getElementById('room-fields').style.display = type === 'room' ? 'block' : 'none';
+    }
+
+    function saveItem() {
+        const type = document.getElementById('add-type').value;
+        if(type === 'building') {
+            const bData = { name: document.getElementById('b-name').value, code: document.getElementById('b-code').value, rooms: [] };
+            if(editContext.mode === 'edit') {
+                bData.rooms = data[editContext.bIdx].rooms;
+                data[editContext.bIdx] = bData;
+            } else {
+                data.push(bData);
+            }
+        } else {
+            const bIdx = document.getElementById('target-building').value;
+            const rData = {
+                name: document.getElementById('r-name').value,
+                floor: document.getElementById('r-floor').value,
+                cap: document.getElementById('r-cap').value,
+                eq: document.getElementById('r-eq').value,
+                sched: document.getElementById('r-sched').value
+            };
+            if(editContext.mode === 'edit') {
+                data[editContext.bIdx].rooms.splice(editContext.rIdx, 1); 
+                data[bIdx].rooms.push(rData);
+            } else {
+                data[bIdx].rooms.push(rData);
+            }
+        }
+        sync();
+    }
+
+    function deleteItem() {
+        if(!confirm("Are you sure you want to delete this?")) return;
+        if(editContext.type === 'building') {
+            data.splice(editContext.bIdx, 1);
+            navTo('scr-buildings');
+        } else {
+            data[editContext.bIdx].rooms.splice(editContext.rIdx, 1);
+            openBuilding(editContext.bIdx);
+        }
+        sync();
+    }
+
+    function sync() {
+        localStorage.setItem('ui_data_v2', JSON.stringify(data));
+        renderBuildings();
+        toggleModal(false);
+    }
+
+    renderBuildings();
+</script>
+</body>
+</html>

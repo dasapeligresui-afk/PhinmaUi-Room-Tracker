@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Academic Building",
+    "code": "AB",
+    "rooms": []
+  },
+  {
+    "name": "Computer Lab",
+    "code": "CL",
+    "rooms": [
+      {
+        "name": "Computer Lab 4",
+        "floor": "EL Building, 2nd Floor",
+        "cap": 50,
+        "eq": "Projector, White Board, Podium, Computers",
+        "sched": "Mon: 7am-10am | 1pm-2:30pm\nTues: 9am-10am | 2pm-3:30pm"
+      }
+    ]
+  }
+]
